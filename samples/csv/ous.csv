@@ -1,0 +1,12 @@
+name,parent_path,description,protect_from_accidental_deletion
+Meridian,,Top-level enterprise organizational unit,true
+Users,Meridian,Standard user accounts partitioned by department,true
+IT,Meridian/Users,Information Technology department standard accounts,true
+Finance,Meridian/Users,Finance and accounting department users,true
+HR,Meridian/Users,Human Resources department users,true
+Groups,Meridian,AGDLP security groups container,true
+Roles,Meridian/Groups,Global role groups (Accounts -> Global),true
+Resources,Meridian/Groups,DomainLocal resource access groups (Global -> DomainLocal -> Permissions),true
+Workstations,Meridian,Managed corporate endpoints,true
+Servers,Meridian,Member application and file servers,true
+Tier0,Meridian,Dedicated privileged administration accounts,true

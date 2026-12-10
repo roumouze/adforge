@@ -1,0 +1,10 @@
+sam_account_name,given_name,surname,display_name,upn,email,department,title,manager,ou,groups,enabled,must_change_password_at_logon,account_expires
+alice.chen,Alice,Chen,Alice Chen,,alice.chen@meridian.example,IT,Infrastructure Lead,,Meridian/Users/IT,GG_All_Employees;GG_IT_Staff,true,true,
+adm.achen,Alice,Chen,ADM - Alice Chen,,,IT,Tier-0 Domain Administrator,alice.chen,Meridian/Tier0,GG_IT_Tier0_Admins,true,true,
+omar.haddad,Omar,Haddad,Omar Haddad,,omar.haddad@meridian.example,IT,Systems Engineer,alice.chen,Meridian/Users/IT,GG_All_Employees;GG_IT_Staff,true,true,
+david.okafor,David,Okafor,David Okafor,,david.okafor@meridian.example,Finance,Finance Director,,Meridian/Users/Finance,GG_All_Employees;GG_Finance_Staff,true,true,
+elena.kovacs,Elena,Kovacs,Elena Kovacs,,elena.kovacs@meridian.example,Finance,Senior Financial Analyst,david.okafor,Meridian/Users/Finance,GG_All_Employees;GG_Finance_Staff,true,true,
+thomas.wright,Thomas,Wright,Thomas Wright,,thomas.wright@meridian.example,Finance,Accounting Contractor,david.okafor,Meridian/Users/Finance,GG_All_Employees;GG_Finance_Staff,true,true,2027-06-30
+claire.moreau,Claire,Moreau,Claire Moreau,,claire.moreau@meridian.example,HR,HR Manager,,Meridian/Users/HR,GG_All_Employees;GG_HR_Staff,true,true,
+priya.nair,Priya,Nair,Priya Nair,,priya.nair@meridian.example,HR,Talent Partner,claire.moreau,Meridian/Users/HR,GG_All_Employees;GG_HR_Staff,true,true,
+lucas.meyer,Lucas,Meyer,Lucas Meyer,,lucas.meyer@meridian.example,Operations,Operations Coordinator,alice.chen,Meridian/Users,GG_All_Employees,true,true,

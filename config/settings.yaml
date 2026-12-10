@@ -1,0 +1,90 @@
+# ADForge Configuration
+# All domain names, paths, and credentials are supplied at runtime via CLI flags,
+# environment variables, or input files. Never store secrets in this file.
+
+project:
+  name: ADForge
+  version: "1.0.0"
+
+deploy:
+  # Default dry-run safety: true prevents accidental AD changes unless --apply is passed
+  dry_run_by_default: true
+  # Output directory for deployment manifests, logs, and protected credential exports
+  output_dir: "./output/deploy"
+  # Password generation policy for newly provisioned accounts
+  password_policy:
+    length: 18
+    min_upper: 3
+    min_lower: 3
+    min_digits: 3
+    min_special: 3
+    special_chars: "!@#$%^&*-_=+"
+    # Export generated initial passwords to a Restricted-ACL file (current user + SYSTEM only)
+    export_credentials_file: true
+    credentials_filename: "initial-credentials.csv"
+  # Validate AGDLP nesting rules (Accounts -> Global -> DomainLocal -> Permissions)
+  enforce_agdlp_warnings: true
+  # Create missing parent OUs automatically if declared in the input bundle
+  auto_order_ous: true
+
+audit:
+  # Default collector: "powershell" | "ldaps" | "offline"
+  default_collector: "powershell"
+  output_dir: "./output/audit"
+  # Thresholds used by audit checks (all configurable)
+  thresholds:
+    inactive_user_days: 90
+    inactive_computer_days: 60
+    stale_password_days: 180
+    krbtgt_max_age_days: 180
+    builtin_admin_max_age_days: 180
+    min_password_length: 12
+    min_password_history: 24
+    max_lockout_threshold: 5
+    max_domain_admins: 5
+    max_enterprise_admins: 2
+    max_schema_admins: 1
+    max_privileged_total: 15
+    # Accounts matching these regexes are classified as service/tier-0 patterns for hygiene checks
+    service_account_patterns:
+      - "^svc[-_]"
+      - "^sa[-_]"
+      - "service$"
+    privileged_groups:
+      - "Domain Admins"
+      - "Enterprise Admins"
+      - "Schema Admins"
+      - "Administrators"
+      - "Account Operators"
+      - "Backup Operators"
+      - "Server Operators"
+      - "Print Operators"
+      - "DnsAdmins"
+      - "Group Policy Creator Owners"
+
+  # Risk scoring configuration (0-100 scale, starting from 100 and deducting weighted findings)
+  scoring:
+    base_score: 100
+    severity_weights:
+      critical: 18
+      high: 10
+      medium: 5
+      low: 2
+      info: 0
+    # Diminishing multiplier per additional affected object beyond the first (capped per finding)
+    per_object_penalty_factor: 0.15
+    max_finding_penalty_multiplier: 2.0
+    grade_thresholds:
+      A: 90
+      B: 75
+      C: 60
+      D: 40
+      F: 0
+
+report:
+  title: "Active Directory Security Audit Report"
+  classification: "CONFIDENTIAL"
+  organization_placeholder: "Target Enterprise Domain"
+  anonymize_by_default: false
+  pdf_engine: "weasyprint" # "weasyprint" or "playwright"
+  max_objects_inline: 25

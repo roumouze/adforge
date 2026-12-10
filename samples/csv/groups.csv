@@ -1,0 +1,10 @@
+name,scope,category,ou,members,description,agdlp_role
+GG_All_Employees,Global,Security,Meridian/Groups/Roles,alice.chen;david.okafor;claire.moreau;omar.haddad;elena.kovacs;lucas.meyer;priya.nair;thomas.wright,Global role group containing all active corporate employees,Role_Global
+GG_IT_Staff,Global,Security,Meridian/Groups/Roles,alice.chen;omar.haddad,Global role group for IT engineering staff,Role_Global
+GG_IT_Tier0_Admins,Global,Security,Meridian/Tier0,adm.achen,Global role group for dedicated Tier-0 administrative accounts,Role_Global
+GG_Finance_Staff,Global,Security,Meridian/Groups/Roles,david.okafor;elena.kovacs;thomas.wright,Global role group for Finance department,Role_Global
+GG_HR_Staff,Global,Security,Meridian/Groups/Roles,claire.moreau;priya.nair,Global role group for Human Resources department,Role_Global
+DL_Share_Company_RO,DomainLocal,Security,Meridian/Groups/Resources,GG_All_Employees,Read-only permission on corporate public share,Resource_DomainLocal
+DL_Share_Finance_RW,DomainLocal,Security,Meridian/Groups/Resources,GG_Finance_Staff,Read/Write permission on Finance shared folder,Resource_DomainLocal
+DL_Share_HR_RW,DomainLocal,Security,Meridian/Groups/Resources,GG_HR_Staff,Read/Write permission on HR confidential folder,Resource_DomainLocal
+DL_Workstation_LocalAdmin,DomainLocal,Security,Meridian/Groups/Resources,GG_IT_Staff,Local administrator rights on managed workstations only,Resource_DomainLocal

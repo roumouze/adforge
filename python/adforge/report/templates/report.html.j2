@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} — {{ report.domain }}</title>
+  <style>{{ inline_css }}</style>
+</head>
+<body>
+  <div class="confidential-banner">{{ classification }} — {{ report.domain }}{% if report.anonymized %} (ANONYMIZED){% endif %}</div>
+
+  <div class="container">
+    <!-- Cover Header -->
+    <section class="cover-card">
+      <div style="flex: 1; min-width: 260px;">
+        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #93c5fd; margin-bottom: 6px;">
+          ADForge Security Assessment
+        </div>
+        <h1 class="cover-title">{{ title }}</h1>
+        <p class="cover-subtitle">
+          Read-only Active Directory posture review for <strong>{{ report.domain }}</strong> ({{ report.domain_dn }})
+        </p>
+        <div class="cover-meta">
+          <div><span>Scan Date (UTC)</span><strong>{{ report.scan_started_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</strong></div>
+          <div><span>Collector</span><strong>{{ report.collector }}</strong></div>
+          <div><span>Scan Duration</span><strong>{{ report.scan_duration_seconds }}s</strong></div>
+          <div><span>Tool Version</span><strong>ADForge v{{ report.tool_version }}</strong></div>
+        </div>
+      </div>
+      <div class="score-box">
+        {{ svg_score_gauge | safe }}
+      </div>
+    </section>
+
+    <!-- Executive Summary -->
+    <section class="section">
+      <h2>Executive Summary</h2>
+      {% if report.trend %}
+      <div class="trend-banner">
+        <strong>Trend vs. Previous Scan ({{ report.trend.previous_scan_at }}):</strong>
+        Score changed from <strong>{{ report.trend.previous_score }}</strong> to <strong>{{ report.score_breakdown.score }}</strong>
+        ({% if report.trend.score_delta >= 0 %}+{% endif %}{{ report.trend.score_delta }} pts).
+        {% if report.trend.resolved_finding_ids %}
+          Resolved: {{ report.trend.resolved_finding_ids | join(', ') }}.
+        {% endif %}
+        {% if report.trend.new_finding_ids %}
+          New: {{ report.trend.new_finding_ids | join(', ') }}.
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value">{{ report.kpis.enabled_users }} / {{ report.kpis.total_users }}</div>
+          <div class="kpi-label">Enabled / Total Users</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">{{ report.kpis.inactive_users }}</div>
+          <div class="kpi-label">Inactive Users</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">{{ report.kpis.privileged_accounts_count }}</div>
+          <div class="kpi-label">Privileged Accounts</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">{{ report.kpis.kerberoastable_count }}</div>
+          <div class="kpi-label">Kerberoastable Users</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">{{ report.kpis.asrep_roastable_count }}</div>
+          <div class="kpi-label">AS-REP Roastable</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">{{ report.kpis.total_computers }} / {{ report.kpis.total_gpos }}</div>
+          <div class="kpi-label">Computers / GPOs</div>
+        </div>
+      </div>
+
+      <h3 style="margin: 12px 0 8px 0; font-size: 15px;">Top 5 Priority Risks</h3>
+      {% if top_risks %}
+      <ol class="top-risks-list">
+        {% for f in top_risks %}
+        <li>
+          <span class="badge badge-{{ f.severity }}">{{ f.severity }}</span>
+          <strong>[{{ f.id }}] {{ f.title }}</strong> — {{ f.why_it_matters }}
+          <em>({{ f.affected_objects | length }} affected)</em>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p style="color: #16a34a; font-weight: 600;">No security findings detected.</p>
+      {% endif %}
+    </section>
+
+    <!-- Visual Analytics -->
+    <section class="section">
+      <h2>Domain Risk Analytics</h2>
+      <div class="charts-grid">
+        <div class="chart-card">{{ svg_severity_chart | safe }}</div>
+        <div class="chart-card">{{ svg_priv_chart | safe }}</div>
+        <div class="chart-card">{{ svg_age_chart | safe }}</div>
+      </div>
+    </section>
+
+    <!-- Sortable / Filterable Overview Table -->
+    <section class="section">
+      <h2>Findings Summary Table</h2>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Filter by ID, title, or MITRE..." oninput="filterFindings()" />
+        <select id="severityFilter" onchange="filterFindings()">
+          <option value="all">All Severities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="info">Info</option>
+        </select>
+        <select id="categoryFilter" onchange="filterFindings()">
+          <option value="all">All Categories</option>
+          <option value="Accounts">Accounts</option>
+          <option value="Passwords">Passwords</option>
+          <option value="Privileges">Privileges</option>
+          <option value="Kerberos">Kerberos</option>
+          <option value="Hygiene">Hygiene</option>
+        </select>
+      </div>
+
+      <table class="findings-table" id="findingsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">ID</th>
+            <th onclick="sortTable(1)">Severity</th>
+            <th onclick="sortTable(2)">Category</th>
+            <th onclick="sortTable(3)">Finding</th>
+            <th onclick="sortTable(4)">Affected</th>
+            <th onclick="sortTable(5)">Score Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in report.findings %}
+          <tr class="finding-row" data-severity="{{ f.severity }}" data-category="{{ f.category }}" data-search="{{ (f.id ~ ' ' ~ f.title ~ ' ' ~ f.mitre_attack ~ ' ' ~ f.compliance_ref) | lower }}">
+            <td><a href="#finding-{{ f.id }}"><strong>{{ f.id }}</strong></a></td>
+            <td><span class="badge badge-{{ f.severity }}">{{ f.severity }}</span></td>
+            <td>{{ f.category }}</td>
+            <td>{{ f.title }}</td>
+            <td>{{ f.affected_objects | length }}</td>
+            <td>-{{ f.risk_deduction }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Detailed Findings & Remediation -->
+    <section class="section">
+      <h2>Detailed Findings &amp; Remediation</h2>
+      {% for f in report.findings %}
+      <article class="finding-card finding-item" id="finding-{{ f.id }}" data-severity="{{ f.severity }}" data-category="{{ f.category }}" data-search="{{ (f.id ~ ' ' ~ f.title ~ ' ' ~ f.mitre_attack ~ ' ' ~ f.compliance_ref) | lower }}">
+        <div class="finding-header">
+          <h3 class="finding-title">[{{ f.id }}] {{ f.title }}</h3>
+          <div>
+            <span class="badge badge-{{ f.severity }}">{{ f.severity }}</span>
+            <span class="badge badge-info">{{ f.category }}</span>
+          </div>
+        </div>
+        <div class="meta-tags">
+          <strong>MITRE ATT&amp;CK:</strong> {{ f.mitre_attack }} &nbsp;|&nbsp;
+          <strong>Reference:</strong> {{ f.compliance_ref }} &nbsp;|&nbsp;
+          <strong>Risk Impact:</strong> -{{ f.risk_deduction }} pts
+        </div>
+        <p><strong>Finding:</strong> {{ f.description }}</p>
+        <p><strong>Security Impact:</strong> {{ f.why_it_matters }}</p>
+        <p><strong>Remediation:</strong> {{ f.remediation }}</p>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Remediation PowerShell:</strong>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copy PowerShell</button>
+          </div>
+          <pre class="ps-code"><code>{{ f.remediation_ps }}</code></pre>
+        </div>
+
+        <details style="margin-top: 8px;" {% if f.affected_objects | length <= 5 %}open{% endif %}>
+          <summary style="cursor:pointer; font-weight:600;">Affected Objects ({{ f.affected_objects | length }})</summary>
+          <ul style="margin: 8px 0 0 18px; padding: 0;">
+            {% for obj in f.affected_objects[:max_objects_inline] %}
+            <li><code>{{ obj }}</code></li>
+            {% endfor %}
+            {% if f.affected_objects | length > max_objects_inline %}
+            <li><em>... and {{ (f.affected_objects | length) - max_objects_inline }} additional object(s) (see findings.csv for full list).</em></li>
+            {% endif %}
+          </ul>
+        </details>
+      </article>
+      {% endfor %}
+    </section>
+
+    <footer class="report-footer">
+      {{ classification }} — Generated offline by ADForge v{{ report.tool_version }}
+    </footer>
+  </div>
+
+  <script>
+    function filterFindings() {
+      var q = document.getElementById("searchInput").value.toLowerCase();
+      var sev = document.getElementById("severityFilter").value;
+      var cat = document.getElementById("categoryFilter").value;
+      var els = document.querySelectorAll(".finding-row, .finding-item");
+      els.forEach(function (el) {
+        var mQ = !q || (el.getAttribute("data-search") || "").indexOf(q) !== -1;
+        var mS = sev === "all" || el.getAttribute("data-severity") === sev;
+        var mC = cat === "all" || el.getAttribute("data-category") === cat;
+        el.style.display = (mQ && mS && mC) ? "" : "none";
+      });
+    }
+
+    var sortDir = {};
+    function sortTable(colIdx) {
+      var tbody = document.querySelector("#findingsTable tbody");
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+      sortDir[colIdx] = !sortDir[colIdx];
+      var asc = sortDir[colIdx];
+      rows.sort(function (a, b) {
+        var av = a.children[colIdx].innerText.trim();
+        var bv = b.children[colIdx].innerText.trim();
+        var an = parseFloat(av);
+        var bn = parseFloat(bv);
+        if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+        return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      rows.forEach(function (r) { tbody.appendChild(r); });
+    }
+
+    function copyCode(btn) {
+      var code = btn.parentElement.nextElementSibling.innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(function () {
+          btn.innerText = "Copied!";
+          setTimeout(function () { btn.innerText = "Copy PowerShell"; }, 1500);
+        });
+      }
+    }
+  </script>
+</body>
+</html>

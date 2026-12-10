@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adforge.local/schemas/users.schema.json",
+  "title": "ADForge User Account Schema",
+  "description": "Schema for validating Active Directory user definitions prior to deployment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sam_account_name", "given_name", "surname", "display_name", "ou"],
+  "properties": {
+    "sam_account_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "description": "Pre-Windows 2000 logon name (max 20 chars)."
+    },
+    "given_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9 '\\-._]+$"
+    },
+    "surname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9 '\\-._]+$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\"`$;|&<>\\\\]+$"
+    },
+    "upn": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
+      "description": "Optional UserPrincipalName. Derived from sam_account_name@<domain> if omitted."
+    },
+    "email": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+    },
+    "department": {
+      "type": ["string", "null"],
+      "maxLength": 64
+    },
+    "title": {
+      "type": ["string", "null"],
+      "maxLength": 128
+    },
+    "manager": {
+      "type": ["string", "null"],
+      "maxLength": 20,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "description": "samAccountName of the user's manager."
+    },
+    "ou": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9 _.-]+(/[A-Za-z0-9 _.-]+)*$",
+      "description": "Relative slash-separated OU path where the user will be placed."
+    },
+    "groups": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9 _.-]+$"
+      }
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "must_change_password_at_logon": {
+      "type": "boolean",
+      "default": true
+    },
+    "account_expires": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Optional ISO-8601 expiration date (YYYY-MM-DD)."
+    }
+  }
+}

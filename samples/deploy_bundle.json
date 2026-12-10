@@ -1,0 +1,426 @@
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "description": "Synthetic baseline Active Directory topology following AGDLP and Tiered Admin principles.",
+    "environment": "lab",
+    "author": "ADForge Sample Generator"
+  },
+  "ous": [
+    {
+      "name": "Meridian",
+      "parent_path": "",
+      "description": "Top-level enterprise organizational unit",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Users",
+      "parent_path": "Meridian",
+      "description": "Standard user accounts partitioned by department",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "IT",
+      "parent_path": "Meridian/Users",
+      "description": "Information Technology department standard accounts",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Finance",
+      "parent_path": "Meridian/Users",
+      "description": "Finance and accounting department users",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "HR",
+      "parent_path": "Meridian/Users",
+      "description": "Human Resources department users",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Groups",
+      "parent_path": "Meridian",
+      "description": "AGDLP security groups container",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Roles",
+      "parent_path": "Meridian/Groups",
+      "description": "Global role groups (Accounts -> Global)",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Resources",
+      "parent_path": "Meridian/Groups",
+      "description": "DomainLocal resource access groups (Global -> DomainLocal -> Permissions)",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Workstations",
+      "parent_path": "Meridian",
+      "description": "Managed corporate endpoints",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Servers",
+      "parent_path": "Meridian",
+      "description": "Member application and file servers",
+      "protect_from_accidental_deletion": true
+    },
+    {
+      "name": "Tier0",
+      "parent_path": "Meridian",
+      "description": "Dedicated privileged administration accounts",
+      "protect_from_accidental_deletion": true
+    }
+  ],
+  "groups": [
+    {
+      "name": "GG_All_Employees",
+      "scope": "Global",
+      "category": "Security",
+      "ou": "Meridian/Groups/Roles",
+      "members": [
+        "alice.chen",
+        "david.okafor",
+        "claire.moreau",
+        "omar.haddad",
+        "elena.kovacs",
+        "lucas.meyer",
+        "priya.nair",
+        "thomas.wright"
+      ],
+      "description": "Global role group containing all active corporate employees",
+      "agdlp_role": "Role_Global"
+    },
+    {
+      "name": "GG_IT_Staff",
+      "scope": "Global",
+      "category": "Security",
+      "ou": "Meridian/Groups/Roles",
+      "members": ["alice.chen", "omar.haddad"],
+      "description": "Global role group for IT engineering staff",
+      "agdlp_role": "Role_Global"
+    },
+    {
+      "name": "GG_IT_Tier0_Admins",
+      "scope": "Global",
+      "category": "Security",
+      "ou": "Meridian/Tier0",
+      "members": ["adm.achen"],
+      "description": "Global role group for dedicated Tier-0 administrative accounts",
+      "agdlp_role": "Role_Global"
+    },
+    {
+      "name": "GG_Finance_Staff",
+      "scope": "Global",
+      "category": "Security",
+      "ou": "Meridian/Groups/Roles",
+      "members": ["david.okafor", "elena.kovacs", "thomas.wright"],
+      "description": "Global role group for Finance department",
+      "agdlp_role": "Role_Global"
+    },
+    {
+      "name": "GG_HR_Staff",
+      "scope": "Global",
+      "category": "Security",
+      "ou": "Meridian/Groups/Roles",
+      "members": ["claire.moreau", "priya.nair"],
+      "description": "Global role group for Human Resources department",
+      "agdlp_role": "Role_Global"
+    },
+    {
+      "name": "DL_Share_Company_RO",
+      "scope": "DomainLocal",
+      "category": "Security",
+      "ou": "Meridian/Groups/Resources",
+      "members": ["GG_All_Employees"],
+      "description": "Read-only permission on corporate public share",
+      "agdlp_role": "Resource_DomainLocal"
+    },
+    {
+      "name": "DL_Share_Finance_RW",
+      "scope": "DomainLocal",
+      "category": "Security",
+      "ou": "Meridian/Groups/Resources",
+      "members": ["GG_Finance_Staff"],
+      "description": "Read/Write permission on Finance shared folder",
+      "agdlp_role": "Resource_DomainLocal"
+    },
+    {
+      "name": "DL_Share_HR_RW",
+      "scope": "DomainLocal",
+      "category": "Security",
+      "ou": "Meridian/Groups/Resources",
+      "members": ["GG_HR_Staff"],
+      "description": "Read/Write permission on HR confidential folder",
+      "agdlp_role": "Resource_DomainLocal"
+    },
+    {
+      "name": "DL_Workstation_LocalAdmin",
+      "scope": "DomainLocal",
+      "category": "Security",
+      "ou": "Meridian/Groups/Resources",
+      "members": ["GG_IT_Staff"],
+      "description": "Local administrator rights on managed workstations only",
+      "agdlp_role": "Resource_DomainLocal"
+    }
+  ],
+  "users": [
+    {
+      "sam_account_name": "alice.chen",
+      "given_name": "Alice",
+      "surname": "Chen",
+      "display_name": "Alice Chen",
+      "upn": null,
+      "email": "alice.chen@meridian.example",
+      "department": "IT",
+      "title": "Infrastructure Lead",
+      "manager": null,
+      "ou": "Meridian/Users/IT",
+      "groups": ["GG_All_Employees", "GG_IT_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "adm.achen",
+      "given_name": "Alice",
+      "surname": "Chen",
+      "display_name": "ADM - Alice Chen",
+      "upn": null,
+      "email": null,
+      "department": "IT",
+      "title": "Tier-0 Domain Administrator",
+      "manager": "alice.chen",
+      "ou": "Meridian/Tier0",
+      "groups": ["GG_IT_Tier0_Admins"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "omar.haddad",
+      "given_name": "Omar",
+      "surname": "Haddad",
+      "display_name": "Omar Haddad",
+      "upn": null,
+      "email": "omar.haddad@meridian.example",
+      "department": "IT",
+      "title": "Systems Engineer",
+      "manager": "alice.chen",
+      "ou": "Meridian/Users/IT",
+      "groups": ["GG_All_Employees", "GG_IT_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "david.okafor",
+      "given_name": "David",
+      "surname": "Okafor",
+      "display_name": "David Okafor",
+      "upn": null,
+      "email": "david.okafor@meridian.example",
+      "department": "Finance",
+      "title": "Finance Director",
+      "manager": null,
+      "ou": "Meridian/Users/Finance",
+      "groups": ["GG_All_Employees", "GG_Finance_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "elena.kovacs",
+      "given_name": "Elena",
+      "surname": "Kovacs",
+      "display_name": "Elena Kovacs",
+      "upn": null,
+      "email": "elena.kovacs@meridian.example",
+      "department": "Finance",
+      "title": "Senior Financial Analyst",
+      "manager": "david.okafor",
+      "ou": "Meridian/Users/Finance",
+      "groups": ["GG_All_Employees", "GG_Finance_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "thomas.wright",
+      "given_name": "Thomas",
+      "surname": "Wright",
+      "display_name": "Thomas Wright",
+      "upn": null,
+      "email": "thomas.wright@meridian.example",
+      "department": "Finance",
+      "title": "Accounting Contractor",
+      "manager": "david.okafor",
+      "ou": "Meridian/Users/Finance",
+      "groups": ["GG_All_Employees", "GG_Finance_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": "2027-06-30"
+    },
+    {
+      "sam_account_name": "claire.moreau",
+      "given_name": "Claire",
+      "surname": "Moreau",
+      "display_name": "Claire Moreau",
+      "upn": null,
+      "email": "claire.moreau@meridian.example",
+      "department": "HR",
+      "title": "HR Manager",
+      "manager": null,
+      "ou": "Meridian/Users/HR",
+      "groups": ["GG_All_Employees", "GG_HR_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "priya.nair",
+      "given_name": "Priya",
+      "surname": "Nair",
+      "display_name": "Priya Nair",
+      "upn": null,
+      "email": "priya.nair@meridian.example",
+      "department": "HR",
+      "title": "Talent Partner",
+      "manager": "claire.moreau",
+      "ou": "Meridian/Users/HR",
+      "groups": ["GG_All_Employees", "GG_HR_Staff"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    },
+    {
+      "sam_account_name": "lucas.meyer",
+      "given_name": "Lucas",
+      "surname": "Meyer",
+      "display_name": "Lucas Meyer",
+      "upn": null,
+      "email": "lucas.meyer@meridian.example",
+      "department": "Operations",
+      "title": "Operations Coordinator",
+      "manager": "alice.chen",
+      "ou": "Meridian/Users",
+      "groups": ["GG_All_Employees"],
+      "enabled": true,
+      "must_change_password_at_logon": true,
+      "account_expires": null
+    }
+  ],
+  "gpos": [
+    {
+      "name": "GPO-SEC-Domain-Baseline",
+      "comment": "Domain-wide password, lockout, legal logon banner, and core audit policy",
+      "linked_ous": ["__DOMAIN_ROOT__"],
+      "link_order": 1,
+      "enforced": true,
+      "security_filtering": ["Authenticated Users"],
+      "settings": {
+        "password_policy": {
+          "min_length": 14,
+          "complexity_enabled": true,
+          "max_password_age_days": 180,
+          "min_password_age_days": 1,
+          "password_history_count": 24,
+          "reversible_encryption": false,
+          "apply_as_pso": false
+        },
+        "account_lockout": {
+          "threshold": 5,
+          "duration_minutes": 15,
+          "observation_window_minutes": 15
+        },
+        "legal_logon_banner": {
+          "caption": "Authorized Access Only",
+          "text": "This system is restricted to authorized users. All activities are monitored and logged."
+        },
+        "audit_policy": {
+          "Credential Validation": "Success and Failure",
+          "Logon": "Success and Failure",
+          "Account Lockout": "Success and Failure",
+          "User Account Management": "Success and Failure",
+          "Security Group Management": "Success and Failure",
+          "Process Creation": "Success"
+        }
+      }
+    },
+    {
+      "name": "GPO-SEC-Admin-PSO",
+      "comment": "Stricter Fine-Grained Password Policy (PSO) for Tier-0 administrators",
+      "linked_ous": ["Meridian/Tier0"],
+      "link_order": 1,
+      "enforced": true,
+      "security_filtering": ["GG_IT_Tier0_Admins"],
+      "settings": {
+        "password_policy": {
+          "min_length": 20,
+          "complexity_enabled": true,
+          "max_password_age_days": 90,
+          "min_password_age_days": 1,
+          "password_history_count": 24,
+          "reversible_encryption": false,
+          "apply_as_pso": true,
+          "pso_name": "PSO-Tier0-Admins",
+          "pso_precedence": 10,
+          "pso_targets": ["GG_IT_Tier0_Admins"]
+        }
+      }
+    },
+    {
+      "name": "GPO-WKS-Hardening",
+      "comment": "Workstation security hardening: screen lock, USB block, Control Panel restriction, Windows Update",
+      "linked_ous": ["Meridian/Workstations"],
+      "link_order": 1,
+      "enforced": false,
+      "security_filtering": ["Authenticated Users"],
+      "settings": {
+        "screen_lock_timeout_seconds": 600,
+        "block_usb_storage": true,
+        "restrict_control_panel": true,
+        "windows_update": {
+          "au_options": 4,
+          "scheduled_install_day": 0,
+          "scheduled_install_time": 3,
+          "no_auto_reboot_with_logged_on_users": true
+        }
+      }
+    },
+    {
+      "name": "GPO-USR-Drive-Mappings",
+      "comment": "Departmental network drive mappings targeted via AGDLP resource groups",
+      "linked_ous": ["Meridian/Users"],
+      "link_order": 1,
+      "enforced": false,
+      "security_filtering": ["GG_All_Employees"],
+      "settings": {
+        "drive_mappings": [
+          {
+            "letter": "P",
+            "unc_path": "\\\\fs01.meridian.example\\Public",
+            "label": "Company Public",
+            "action": "Update",
+            "target_group": "DL_Share_Company_RO"
+          },
+          {
+            "letter": "F",
+            "unc_path": "\\\\fs01.meridian.example\\Finance",
+            "label": "Finance Data",
+            "action": "Update",
+            "target_group": "DL_Share_Finance_RW"
+          },
+          {
+            "letter": "H",
+            "unc_path": "\\\\fs01.meridian.example\\HR",
+            "label": "HR Confidential",
+            "action": "Update",
+            "target_group": "DL_Share_HR_RW"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adforge.local/schemas/gpos.schema.json",
+  "title": "ADForge GPO Schema",
+  "description": "Schema for validating Group Policy Object definitions and baseline settings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9 _.-]+$"
+    },
+    "comment": {
+      "type": ["string", "null"],
+      "maxLength": 1024
+    },
+    "linked_ous": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string",
+        "pattern": "^(__DOMAIN_ROOT__|[A-Za-z0-9 _.-]+(/[A-Za-z0-9 _.-]+)*)$"
+      },
+      "description": "Relative OU paths or '__DOMAIN_ROOT__' to link this GPO."
+    },
+    "link_order": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 1
+    },
+    "enforced": {
+      "type": "boolean",
+      "default": false
+    },
+    "security_filtering": {
+      "type": "array",
+      "default": ["Authenticated Users"],
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9 _.-]+$"
+      }
+    },
+    "backup_import": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["backup_path"],
+      "properties": {
+        "backup_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "backup_gpo_name": {
+          "type": ["string", "null"]
+        },
+        "backup_id": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-fA-F-]{36}$"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "password_policy": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "min_length": { "type": "integer", "minimum": 8, "maximum": 128 },
+            "complexity_enabled": { "type": "boolean" },
+            "max_password_age_days": { "type": "integer", "minimum": 0, "maximum": 999 },
+            "min_password_age_days": { "type": "integer", "minimum": 0, "maximum": 998 },
+            "password_history_count": { "type": "integer", "minimum": 0, "maximum": 24 },
+            "reversible_encryption": { "type": "boolean", "default": false },
+            "apply_as_pso": { "type": "boolean", "default": false },
+            "pso_name": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9 _.-]+$" },
+            "pso_precedence": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "pso_targets": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[A-Za-z0-9 _.-]+$" }
+            }
+          }
+        },
+        "account_lockout": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "threshold": { "type": "integer", "minimum": 0, "maximum": 999 },
+            "duration_minutes": { "type": "integer", "minimum": 0, "maximum": 99999 },
+            "observation_window_minutes": { "type": "integer", "minimum": 1, "maximum": 99999 }
+          }
+        },
+        "screen_lock_timeout_seconds": {
+          "type": ["integer", "null"],
+          "minimum": 60,
+          "maximum": 86400
+        },
+        "block_usb_storage": {
+          "type": ["boolean", "null"]
+        },
+        "restrict_control_panel": {
+          "type": ["boolean", "null"]
+        },
+        "legal_logon_banner": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["caption", "text"],
+          "properties": {
+            "caption": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "text": { "type": "string", "minLength": 1, "maxLength": 2048 }
+          }
+        },
+        "windows_update": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "au_options": { "type": "integer", "enum": [2, 3, 4, 5] },
+            "scheduled_install_day": { "type": "integer", "minimum": 0, "maximum": 7 },
+            "scheduled_install_time": { "type": "integer", "minimum": 0, "maximum": 23 },
+            "no_auto_reboot_with_logged_on_users": { "type": "boolean" }
+          }
+        },
+        "audit_policy": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["Success", "Failure", "Success and Failure", "No Auditing"]
+          }
+        },
+        "drive_mappings": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["letter", "unc_path"],
+            "properties": {
+              "letter": { "type": "string", "pattern": "^[D-Zd-z]$" },
+              "unc_path": { "type": "string", "pattern": "^\\\\\\\\[A-Za-z0-9._-]+\\\\[A-Za-z0-9 $_.\\\\-]+$" },
+              "label": { "type": ["string", "null"], "maxLength": 64 },
+              "action": { "type": "string", "enum": ["Create", "Replace", "Update", "Delete"], "default": "Update" },
+              "target_group": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9 _.-]+$" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adforge.local/schemas/groups.schema.json",
+  "title": "ADForge Group Schema",
+  "description": "Schema for validating Active Directory security/distribution groups (AGDLP-ready).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "scope", "category", "ou"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9 _.-]+$"
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["DomainLocal", "Global", "Universal"]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["Security", "Distribution"],
+      "default": "Security"
+    },
+    "ou": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9 _.-]+(/[A-Za-z0-9 _.-]+)*$"
+    },
+    "members": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9 _.-]+$"
+      },
+      "description": "List of samAccountNames (users or nested groups) to add as members."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "default": "",
+      "maxLength": 1024
+    },
+    "agdlp_role": {
+      "type": ["string", "null"],
+      "enum": ["Role_Global", "Resource_DomainLocal", "CrossDomain_Universal", null],
+      "default": null
+    }
+  }
+}

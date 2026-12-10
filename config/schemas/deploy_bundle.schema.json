@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adforge.local/schemas/deploy_bundle.schema.json",
+  "title": "ADForge Complete Deployment Bundle Schema",
+  "description": "Root schema for validating a full Active Directory deployment JSON bundle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "ous", "groups", "users"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "environment": { "type": "string", "enum": ["lab", "staging", "production"] },
+        "author": { "type": "string" }
+      }
+    },
+    "ous": {
+      "type": "array",
+      "items": { "$ref": "ous.schema.json" }
+    },
+    "groups": {
+      "type": "array",
+      "items": { "$ref": "groups.schema.json" }
+    },
+    "users": {
+      "type": "array",
+      "items": { "$ref": "users.schema.json" }
+    },
+    "gpos": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "gpos.schema.json" }
+    }
+  }
+}

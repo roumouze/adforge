@@ -1,0 +1,63 @@
+name: ADForge CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  python-qa:
+    name: Python (ruff, mypy, pytest, offline audit smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ADForge with dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "./python[dev]"
+
+      - name: Run Ruff lint
+        run: ruff check python tests
+
+      - name: Run Mypy type check
+        run: mypy python/adforge
+
+      - name: Run Pytest suite
+        run: pytest tests -v
+
+      - name: Smoke test offline audit report generation
+        run: |
+          adforge validate samples/deploy_bundle.json
+          adforge validate samples/csv
+          adforge audit --collector offline --snapshot samples/audit_snapshot_demo.json --output-dir /tmp/adforge-ci-audit
+
+  powershell-qa:
+    name: PowerShell (PSScriptAnalyzer & Pester)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PSScriptAnalyzer and Pester
+        shell: powershell
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+          Install-Module -Name Pester -Force -Scope CurrentUser -SkipPublisherCheck
+
+      - name: Run PSScriptAnalyzer
+        shell: powershell
+        run: |
+          Invoke-ScriptAnalyzer -Path .\powershell -Recurse -Settings .\powershell\Tests\PSScriptAnalyzerSettings.psd1 -EnableExit
+
+      - name: Run Pester unit tests
+        shell: powershell
+        run: |
+          $res = Invoke-Pester -Path .\powershell\Tests\ADForge.Tests.ps1 -PassThru
+          if ($res.FailedCount -gt 0) { exit 1 }

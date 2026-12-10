@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adforge.local/schemas/ous.schema.json",
+  "title": "ADForge Organizational Unit Schema",
+  "description": "Schema for validating Organizational Unit (OU) definitions prior to AD deployment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9 _.-]+$",
+      "description": "RDN name of the Organizational Unit (no DN/LDAP metacharacters)."
+    },
+    "parent_path": {
+      "type": ["string", "null"],
+      "default": "",
+      "maxLength": 512,
+      "pattern": "^([A-Za-z0-9 _.-]+(/[A-Za-z0-9 _.-]+)*)?$",
+      "description": "Slash-separated relative OU path from domain root (empty or null = domain root)."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "default": "",
+      "maxLength": 1024
+    },
+    "protect_from_accidental_deletion": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}
